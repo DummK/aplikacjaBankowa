@@ -3,17 +3,17 @@ const contactDetails = "789423";
 const safetySettings = "safe😎";
 const password = "123456";
 
-let transactionLimit;
-let interestRate;
-let accountBalance;
+let transactionLimit = Number();
+let interestRate = Number();
+let accountBalance = Number();
 let sessionStatus = "inactive";
-let loggingInAmount;
+let loggingInAmount = Number();
 
 
 function logIn(p) { //"p" to haslo jak cos🤠🤠🤠🤠
     loggingInAmount++;
     if (p === password) {
-        console.log("correct password");
+        console.log("correct password. Logged in.");
         sessionStatus = "active";
     }
     else {
@@ -26,7 +26,7 @@ function logOut() {
         console.log("logged out");
     }
     else {
-        console.log("error");
+        console.log("error, session inactive");
     }
 }
 function changeBalance(amount, type) {
@@ -34,19 +34,19 @@ function changeBalance(amount, type) {
         if(type === "add") {
             accountBalance = accountBalance + amount;
             console.log("changing balance...");
-            console.log("account balance: " + accountBalance);
+            console.log("account balance: ", accountBalance);
         }
         else if(type === "subtract") {
             accountBalance = accountBalance - amount;
             console.log("changing balance...");
-            console.log("account balance: " + accountBalance);
+            console.log("account balance: ", accountBalance);
         }
         else {
-            console.log("error");
+            console.log("error, wrong action");
         }
     }
     else {
-        console.log("Error");
+        console.log("Error, wrong amount or session inactive");
     }
 
 }
@@ -71,18 +71,19 @@ function setTransactionLimit(amount) {
     }
 }
 function resetLoggingInAmount() {
-    if (loggingInAmount >= 1 && sessionStatus === "inactive") {
+    if (loggingInAmount >= 1 && sessionStatus === "active") {
         loggingInAmount = 0;
+        console.log("reseting logging in amount...");
+        console.log("logging in amount: ", loggingInAmount);
     }
     else {
-        console.log("Nothing to reset");
+        console.log("Nothing to reset or session is inactive");
     }
 }
 function takeLoan(amount) {
     if(amount > 0 && sessionStatus === "active") {
-        changeBalance(amount);
-        console.log("Taking loan at ", interestRate, "% interest rate.");
-        console.log("account balance: " + accountBalance);
+        console.log(`Taking ${amount} loan at `, interestRate, "% interest rate. Safety setting: ", safetySettings);
+        changeBalance(amount, "add");
     }
     else {
         console.log("Error");
@@ -90,16 +91,55 @@ function takeLoan(amount) {
 }
 function sendMoney(amount) {
     if(amount > 0 && sessionStatus === "active" && transactionLimit > amount) {
+        console.log(`sending ${amount} money... Safety setting: `, safetySettings);
         changeBalance(amount, "subtract");
-        console.log("sending money...");
-        console.log("account balance: " + accountBalance);
     }
     else {
         console.log("Error");
     }
 }
+function showBankInfo() {
+    console.log(`bank name: ${bankName}\ncontact details: ${contactDetails}\n`);
+}
+function showSessionInfo() {
+    if(sessionStatus === "active") {
+        console.log("---session info---");
+        console.log(`transaction limit: ${transactionLimit}\ninterest rate: ${interestRate}\naccount balance: ${accountBalance}\nloggingInAmount: ${loggingInAmount}\n------`);
+    }
+    else {
+        console.log("Error, Session inactive");
+    }
+}
 
+logIn("123456");
+    showBankInfo();
+    changeBalance(326000, "add");
+    showSessionInfo();
+    setTransactionLimit(2000);
+    sendMoney(700)
+logOut();
 
+console.log("XXXXXXXXXXXXXXXXXXXXXXXXX");
+
+logIn("12666456");
+    showSessionInfo();
+    changeBalance(326000, "subtract");
+logOut();
+
+console.log("XXXXXXXXXXXXXXXXXXXXXXXXX");
+
+logIn("123456");
+    showSessionInfo();
+    setInterestRate(4);
+    takeLoan(80000);
+logOut();
+
+console.log("XXXXXXXXXXXXXXXXXXXXXXXXX");
+
+logIn("123456");
+    showSessionInfo();
+    resetLoggingInAmount();
+logOut();
 
 
 
